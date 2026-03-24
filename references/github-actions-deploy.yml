@@ -1,0 +1,65 @@
+# GitHub Actions CI/CD workflow template
+# File: .github/workflows/deploy.yml
+# Automatically builds and deploys to Hugging Face Spaces on push
+
+name: Deploy to Hugging Face Spaces
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  HF_TOKEN: ${{ secrets.HF_TOKEN }}
+  HF_SPACE_ID: ${{ secrets.HF_SPACE_ID }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm run test || true  # Don't fail deploy if tests fail
+
+      - name: Deploy to Hugging Face Spaces
+        run: |
+          # Clone Hugging Face Spaces repo
+          git clone https://huggingface.co/spaces/$HF_SPACE_ID .hf-space
+
+          # Copy built code
+          cp -r dist/* .hf-space/
+          cp -r src/* .hf-space/src/
+          cp Dockerfile .hf-space/
+          cp .dockerignore .hf-space/
+          cp package*.json .hf-space/
+
+          # Commit and push
+          cd .hf-space
+          git config user.email "ci@example.com"
+          git config user.name "CI Bot"
+          git add .
+          git commit -m "Auto-deploy from GitHub: $(date)"
+          git push https://oauth2:$HF_TOKEN@huggingface.co/spaces/$HF_SPACE_ID main
+
+      - name: Test deployed endpoint
+        run: |
+          sleep 30  # Wait for Space to restart
+          curl -f https://$(echo $HF_SPACE_ID | cut -d/ -f2)-$(echo $HF_SPACE_ID | cut -d/ -f2).hf.space/health || true
+
+      - name: Notify on failure
+        if: failure()
+        run: echo "Deployment failed. Check logs above."

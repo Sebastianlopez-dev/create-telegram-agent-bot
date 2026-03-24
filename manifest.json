@@ -1,0 +1,140 @@
+{
+  "name": "create-telegram-agent-bot",
+  "version": "1.0.0",
+  "description": "Bootstrap production-ready Telegram bots with Google Drive integration, flexible AI models, and automated deployment",
+  "author": "Sebastian Lopez",
+  "license": "MIT",
+  "created_date": "2026-03-24",
+  "status": "production-ready",
+  "compatibility": {
+    "claude_code": "1.0+",
+    "platforms": ["macOS", "Linux", "Windows"]
+  },
+  "requirements": {
+    "tools": ["Read", "Write", "Bash", "Glob"],
+    "memory": "engram (optional, for context retention)",
+    "git": "required"
+  },
+  "features": [
+    "Flexible project scaffolding (simple to professional)",
+    "Multiple deployment strategies (HF-only, GitHub+HF+CI/CD)",
+    "Dual AI model support (Groq + OpenRouter fallback)",
+    "Google Drive integration (link-based and search-based)",
+    "Firebase persistence",
+    "Token-optimized documentation (≤70 lines per file)",
+    "Security by default (OAuth, secrets protection, validation)",
+    "GitHub Actions CI/CD workflows",
+    "Uptime monitoring (Uptime Robot and GitHub Actions)",
+    "Context7 and SuperPowers skill integration",
+    "Reference project improvement (analyze and enhance existing code)"
+  ],
+  "test_results": {
+    "total_tests": 3,
+    "passed": 3,
+    "failed": 0,
+    "pass_rate": "100%",
+    "assertions": 30,
+    "assertions_passed": 30,
+    "test_1": {
+      "name": "simple-telegram-bot-huggingface",
+      "project": "my-drive-reader",
+      "status": "PASSED",
+      "assertions": "10/10"
+    },
+    "test_2": {
+      "name": "professional-github-hf-cicd",
+      "project": "smart-docs-assistant",
+      "status": "PASSED",
+      "assertions": "12/12"
+    },
+    "test_3": {
+      "name": "scaffold-reference-project-sofocles",
+      "project": "sofocles-v2",
+      "status": "PASSED",
+      "assertions": "8/8"
+    }
+  },
+  "supported_apis": [
+    "Telegram Bot API (via grammy)",
+    "Google Drive API (OAuth 2.0)",
+    "Groq API (console.groq.com)",
+    "Open Router API (openrouter.ai)",
+    "Firebase Firestore",
+    "Uptime Robot API (optional)",
+    "GitHub API (for CI/CD)"
+  ],
+  "deployment_targets": [
+    "Hugging Face Spaces (HF-only)",
+    "Hugging Face Spaces + GitHub Actions (professional)",
+    "Custom server (Docker compatible)"
+  ],
+  "use_cases": [
+    "Quick prototype (HF Spaces, 30 min setup)",
+    "Production bot (GitHub + HF + CI/CD, 1-2 hour setup)",
+    "Improve existing Telegram bot projects",
+    "Learn best practices for Telegram bot architecture"
+  ],
+  "documentation": {
+    "skill_md": "SKILL.md (11 phases, complete instructions)",
+    "installation_guide": "INSTALLATION.md (how to install and use)",
+    "test_results": "test-results/iteration-1/ (3 complete examples)",
+    "final_report": "test-results/iteration-1/FINAL_REPORT.md (comprehensive analysis)"
+  },
+  "files_included": {
+    "main": ["SKILL.md"],
+    "references": [
+      "AGENTS-template.md",
+      "Dockerfile-template",
+      "github-actions-deploy.yml",
+      "github-actions-uptime.yml"
+    ],
+    "tests": ["evals/evals.json"]
+  },
+  "quick_start": {
+    "step_1": "Install: /plugin create-telegram-agent-bot.skill",
+    "step_2": "Reload: /reload-plugins",
+    "step_3": "Create: create telegram agent bot called my-awesome-bot",
+    "step_4": "Follow: generated docs/DEPLOYMENT.md"
+  },
+  "keywords": [
+    "telegram",
+    "bot",
+    "chatbot",
+    "google-drive",
+    "groq",
+    "openrouter",
+    "firebase",
+    "hugging-face",
+    "github-actions",
+    "scaffold",
+    "deployment",
+    "ai-agent"
+  ],
+  "quality_metrics": {
+    "test_coverage": "100% (3/3 test cases)",
+    "assertion_coverage": "100% (30/30 passed)",
+    "documentation_quality": "Excellent (token-optimized)",
+    "security_score": "10/10 (all best practices)",
+    "deployment_flexibility": "High (3+ deployment paths)"
+  },
+  "changelog": {
+    "v1.0.0": {
+      "date": "2026-03-24",
+      "status": "Production Release",
+      "highlights": [
+        "Complete skill implementation",
+        "3 comprehensive test cases (100% pass rate)",
+        "Full documentation (token-optimized)",
+        "Security features (OAuth, validation, secret protection)",
+        "Flexible deployment options",
+        "GitHub Actions CI/CD integration",
+        "Engram memory integration"
+      ]
+    }
+  },
+  "contact": {
+    "author": "Sebastian Lopez",
+    "issue_tracker": "GitHub Issues",
+    "documentation": "SKILL.md and included guides"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "skill_name": "create-telegram-agent-bot",
+  "evals": [
+    {
+      "id": 1,
+      "name": "simple-telegram-bot-huggingface",
+      "prompt": "create telegram agent bot called my-drive-reader that uses groq for ai and deploys to hugging face spaces with uptime robot monitoring",
+      "expected_output": "Project scaffold with agents/, AGENTS.md, CLOUD.md, PROJECT_STATUS.md, .env.template with Groq + Google Drive + Firebase links, docs/DEPLOYMENT.md (HF-only path), skills/context7, skills/superpowers, Dockerfile, src/telegram handler, src/drive service, src/firebase persistence. .gitignore includes .env and service-account.json.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "professional-github-hf-cicd",
+      "prompt": "bootstrap a telegram bot project called smart-docs-assistant. Use both grok and openrouter (fallback). Deploy with github and hugging face plus github actions ci/cd. Monitor with github actions scheduler. Support both google drive access modes (link-based and search-based). Include uptime robot setup guide too.",
+      "expected_output": "Complete scaffold with: agents/ folder with telegram-drive-bot.md + drive-access-modes.md, AGENTS.md refs to agents/, CLOUD.md with GitHub+HF setup, PROJECT_STATUS.md with all checkboxes, docs/DEPLOYMENT.md (with both GitHub and HF paths), docs/UPTIME_SETUP.md with both Uptime Robot + GitHub Actions options, .env.template with GROQ_API_KEY + OPENROUTER_API_KEY, src/drive/modes.ts (link vs search), .github/workflows/deploy.yml + uptime-check.yml, skills/context7/, skills/superpowers/, Dockerfile with GitHub Actions compatible setup, .gitignore properly configured.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "scaffold-reference-project-sofocles",
+      "prompt": "i have an existing telegram bot project at [local-project-path]/Sofocles. Please create a new project called sofocles-v2 using create-telegram-agent-bot skill. Reference the existing structure (agents/, api patterns, error handling, firebase queries) from sofocles. Add github+hugging face deployment. Include context7 and superpowers skills. Also suggest improvements based on best practices.",
+      "expected_output": "New project scaffold in sofocles-v2/ that mirrors Sofocles structure (agents/, src/ layout, .env vars), but with: improved AGENTS.md, CLOUD.md with deployment guide, PROJECT_STATUS.md synced to Engram, docs/DEPLOYMENT.md (token-optimized), docs/BEST_PRACTICES.md (extracted from Sofocles + additional security tips), copied .env.template from Sofocles with all keys + direct links added, skills/context7 + superpowers + sofocles-patterns/, GitHub Actions workflows, Docker setup, improvement suggestions in docs/IMPROVEMENTS.md (e.g., better error handling, structured logging, firebase indexing).",
+      "files": []
+    }
+  ]
+}
