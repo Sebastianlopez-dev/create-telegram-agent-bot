@@ -2,6 +2,8 @@
 
 **A Claude Code skill that turns one prompt into a ready-to-deploy Telegram bot that reads Google Drive files and answers questions about them with AI.**
 
+General agents such as Hermes, ChatGPT or Claude can already read your Drive. They are built for one owner and carry broad powers: a terminal, email, every file you can open. This skill applies a different technique: it generates a **narrow, single-purpose bot** that reads only the folders you share with it, cannot write or run commands, and answers only allowlisted users. That makes it safe to hand to people who should not get your agent, such as a client team, students or a support group.
+
 You describe the bot in a sentence; Claude asks how it should reach Drive, which model it should use (Groq, OpenRouter, or Groq with OpenRouter fallback) and where to deploy it, then writes a TypeScript project with a grammY Telegram handler, a Google Drive service, Firebase persistence, a Dockerfile, GitHub Actions workflows and short setup guides. Three evaluation cases check the generated project structure, and the author's recorded run passed 30 of 30 assertions. What is not proven yet: the evaluations do not call live APIs or deploy anything, the per-assertion checks are not yet stored in this repository, and the generated API calls are starting code you finish and test with your own credentials. The project shows skill design for AI agents, security by default (secret handling, user whitelists, webhook verification) and a test-gated CI/CD pipeline.
 
 ## Get started
@@ -24,6 +26,18 @@ Open Claude Code and enter:
 ```
 
 Answer the prompts, then follow `docs/DEPLOYMENT.md` in the generated project. You'll need accounts and keys for the services you choose; `.env.template` links to each console.
+
+## When to use it instead of a general agent
+
+| Need | General agent | Bot from this skill |
+|---|---|---|
+| Ask your own Drive questions | Best choice | Not needed |
+| Let other people query one shared folder | Exposes everything the agent can reach | Only that folder, read-only |
+| Strict who-can-ask control | Depends on the agent's setup | Allowlist of user IDs, enforced in code |
+| Predictable cost and behavior | Varies with each task | One job and one model |
+| Audit what the bot can do | Large tool surface | Small codebase you can read in an afternoon |
+
+Use a general agent for personal work. Use this technique when the answer to "who will talk to it?" is "someone other than me".
 
 ## How it works
 
