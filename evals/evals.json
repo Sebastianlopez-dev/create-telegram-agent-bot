@@ -11,7 +11,7 @@
     {
       "id": 2,
       "name": "professional-github-hf-cicd",
-      "prompt": "bootstrap a telegram bot project called smart-docs-assistant. Use both grok and openrouter (fallback). Deploy with github and hugging face plus github actions ci/cd. Monitor with github actions scheduler. Support both google drive access modes (link-based and search-based). Include uptime robot setup guide too.",
+      "prompt": "bootstrap a telegram bot project called smart-docs-assistant. Use both groq and openrouter (fallback). Deploy with github and hugging face plus github actions ci/cd. Monitor with github actions scheduler. Support both google drive access modes (link-based and search-based). Include uptime robot setup guide too.",
       "expected_output": "Complete scaffold with: agents/ folder with telegram-drive-bot.md + drive-access-modes.md, AGENTS.md refs to agents/, CLOUD.md with GitHub+HF setup, PROJECT_STATUS.md with all checkboxes, docs/DEPLOYMENT.md (with both GitHub and HF paths), docs/UPTIME_SETUP.md with both Uptime Robot + GitHub Actions options, .env.template with GROQ_API_KEY + OPENROUTER_API_KEY, src/drive/modes.ts (link vs search), .github/workflows/deploy.yml + uptime-check.yml, skills/context7/, skills/superpowers/, Dockerfile with GitHub Actions compatible setup, .gitignore properly configured.",
       "files": []
     },

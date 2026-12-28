@@ -1,135 +1,72 @@
 # Create Telegram Agent Bot
 
-A production-ready skill for scaffolding Telegram bots with Google Drive integration, flexible AI models, and automated deployment.
+**A Claude Code skill that turns one prompt into a ready-to-deploy Telegram bot that reads Google Drive files and answers questions about them with AI.**
 
-## Overview
+You describe the bot in a sentence; Claude asks how it should reach Drive, which model it should use (Groq, OpenRouter, or Groq with OpenRouter fallback) and where to deploy it, then writes a TypeScript project with a grammY Telegram handler, a Google Drive service, Firebase persistence, a Dockerfile, GitHub Actions workflows and short setup guides. Three evaluation cases check the generated project structure, and the author's recorded run passed 30 of 30 assertions. What is not proven yet: the evaluations do not call live APIs or deploy anything, the per-assertion checks are not yet stored in this repository, and the generated API calls are starting code you finish and test with your own credentials. The project shows skill design for AI agents, security by default (secret handling, user whitelists, webhook verification) and a test-gated CI/CD pipeline.
 
-This Claude Code skill bootstraps a **production-grade Telegram agent** that:
-- Accesses users' Google Drive files (link-based and search-based modes)
-- Uses free-tier AI models (Groq, OpenRouter with fallback)
-- Persists messages in Firebase
-- Deploys to Hugging Face Spaces with GitHub Actions CI/CD
-- Includes uptime monitoring and token-optimized documentation
+## Get started
 
-## Features
+Requires Claude Code, Git and Node.js 22 or newer. The skill can also use Engram for project memory; it works without it.
 
-- **Flexible Scaffolding**: Simple to professional project setups
-- **Multiple Deployment Paths**: HF-only, GitHub+HF+CI/CD, or custom servers
-- **Dual AI Model Support**: Groq + OpenRouter with intelligent fallback
-- **Google Drive Integration**: Both link-based and search-based access modes
-- **Firebase Persistence**: Message storage and user state management
-- **Security by Default**: OAuth 2.0, secrets protection, input validation
-- **GitHub Actions Workflows**: Automated CI/CD and deployment
-- **Uptime Monitoring**: Uptime Robot and GitHub Actions scheduler integration
-- **Context7 & SuperPowers**: Integrated skill support for enhanced capabilities
-- **Reference Project Improvement**: Analyze and enhance existing code
+From the directory where you want to create your bot:
 
-## Quick Start
-
-### Installation
 ```bash
-/plugin create-telegram-agent-bot.skill
-/reload-plugins
+mkdir -p .claude/skills
+git clone https://github.com/Sebastianlopez-dev/create-telegram-agent-bot.git .claude/skills/create-telegram-agent-bot
 ```
 
-### Create a New Bot
-```bash
-create telegram agent bot called my-awesome-bot
+To use it in every project instead, clone it into `~/.claude/skills/create-telegram-agent-bot`.
+
+Open Claude Code and enter:
+
+```text
+/create-telegram-agent-bot Create a Telegram bot called my-drive-reader that uses Groq and deploys to Hugging Face Spaces.
 ```
 
-### Follow the Prompts
-The skill will guide you through:
-1. Project configuration (AI model, Drive access mode)
-2. Deployment target selection
-3. API setup and environment configuration
-4. Deployment pipeline setup
+Answer the prompts, then follow `docs/DEPLOYMENT.md` in the generated project. You'll need accounts and keys for the services you choose; `.env.template` links to each console.
 
-After creation, refer to `docs/DEPLOYMENT.md` in your generated project for step-by-step deployment instructions.
+## How it works
 
-## Test Results
+1. **Capture intent.** Claude asks for the model, the Drive access mode, the deploy target and the uptime monitor.
+2. **Check memory.** With Engram, it reuses earlier decisions for the same project.
+3. **Generate.** It writes the project from [SKILL.md](SKILL.md) and the [templates](references/).
+4. **Hand over.** It prints the setup checklist and the next commands.
 
-All 3 comprehensive test cases pass with 100% success rate:
-
-- **Test 1**: `simple-telegram-bot-huggingface` (my-drive-reader)
-  - Status: PASSED (10/10 assertions)
-  - Validates simple HF Spaces deployment
-
-- **Test 2**: `professional-github-hf-cicd` (smart-docs-assistant)
-  - Status: PASSED (12/12 assertions)
-  - Validates GitHub + HF + CI/CD pipeline
-
-- **Test 3**: `scaffold-reference-project-sofocles` (sofocles-v2)
-  - Status: PASSED (8/8 assertions)
-  - Validates reference project improvement capability
-
-**Overall**: 30/30 assertions passed | 100% pass rate
-
-## Supported APIs
-
-- **Telegram Bot API** (via grammy)
-- **Google Drive API** (OAuth 2.0)
-- **Groq API** (console.groq.com)
-- **OpenRouter API** (openrouter.ai)
-- **Firebase Firestore**
-- **Uptime Robot API** (optional)
-- **GitHub API** (for CI/CD)
-
-## Deployment Targets
-
-- **Hugging Face Spaces** (HF-only, ~30 min setup)
-- **Hugging Face Spaces + GitHub Actions** (professional, ~1-2 hour setup)
-- **Custom Server** (Docker compatible)
-
-## Use Cases
-
-- Quick prototype development (HF Spaces, 30 min)
-- Production bot deployment (GitHub + HF + CI/CD, 1-2 hours)
-- Improve existing Telegram bot projects
-- Learn best practices for Telegram bot architecture
-
-## Documentation
-
-- **[SKILL.md](./SKILL.md)** - Complete 11-phase skill documentation with all instructions
-- **[INSTALLATION.md](./INSTALLATION.md)** - How to install and use the skill
-- **[references/](./references/)** - Docker templates and GitHub Actions workflows
-- **[evals/evals.json](./evals/evals.json)** - Test case definitions and results
-
-## Project Structure
-
-```
-create-telegram-agent-bot/
-├── SKILL.md                      # Complete skill documentation
-├── manifest.json                 # Skill metadata and configuration
-├── LICENSE                       # MIT License
-├── README.md                     # This file
-├── .gitignore                    # Git ignore rules
-├── references/                   # Template files
-│   ├── AGENTS-template.md        # Agent documentation template
-│   ├── Dockerfile-template       # Container deployment template
-│   ├── github-actions-deploy.yml # CI/CD deployment workflow
-│   └── github-actions-uptime.yml # Uptime monitoring workflow
-└── evals/                        # Test suite
-    └── evals.json               # Test case definitions
+```text
+Telegram user ──► grammY webhook ──► agent core ──► Groq / OpenRouter
+                       │                  │
+                       ▼                  ▼
+                Firebase Firestore   Google Drive (service account)
 ```
 
-## Author
+## What it generates
 
-**Sebastian Lopez** - sebaslopez@proton.me
+- grammY Telegram handler with a user whitelist and webhook secret check.
+- Google Drive service with link-based and search-based modes.
+- Groq or OpenRouter model configuration, with an optional fallback.
+- Firebase Firestore persistence and an `.env.template` with links to each API console.
+- Multi-stage Dockerfile for Hugging Face Docker Spaces or any Docker host.
+- GitHub Actions workflows: deploy only after build and tests pass, plus an optional uptime check.
+- Short guides (`AGENTS.md`, `CLOUD.md`, `docs/`), each kept under 70 lines so agents and people can read them whole.
 
-## License
+## Evaluation
 
-MIT - See [LICENSE](./LICENSE) file for details
+[evals/evals.json](evals/evals.json) defines 3 scaffold cases: a simple Hugging Face bot, a GitHub plus Hugging Face CI/CD setup, and a rebuild of an existing bot. The [manifest](manifest.json) records 3 of 3 cases and 30 of 30 assertions passing on 2026-03-24.
 
-## Support
+These tests cover the generated project structure only. They do not cover live integrations, deployment or production reliability.
 
-For issues, questions, or feature requests, please refer to the comprehensive documentation in SKILL.md or reach out to the author.
+## Known limitations
 
-## Version
+- Claude writes the files on each run, so output varies between runs.
+- Free Hugging Face Spaces sleep after 48 hours without use and miss Telegram updates while asleep.
+- Some users report free Spaces failing to resolve `api.telegram.org`. Check the Space logs after the first deploy.
+- Google Drive access uses a service account, so users must share folders with the service account email.
 
-**v1.0.0** - Production Release (2026-03-24)
+## More
 
-Quality metrics:
-- Test Coverage: 100% (3/3 test cases)
-- Assertion Coverage: 100% (30/30 passed)
-- Security Score: 10/10
-- Documentation: Excellent (token-optimized)
+- [Skill instructions](SKILL.md)
+- [Evaluation cases](evals/evals.json)
+- [Reference templates](references/)
+- [Claude Code skill setup](https://code.claude.com/docs/en/skills)
+
+MIT licensed. See [LICENSE](LICENSE).

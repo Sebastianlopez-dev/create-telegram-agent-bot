@@ -1,0 +1,16 @@
+# OS and editor files
+.DS_Store
+.vscode/
+.idea/
+
+# Never commit secrets or credentials, even in a skill repo used for testing
+.env
+.env.*
+!.env.template
+!.env.example
+service-account.json
+
+# Scaffolds generated while testing the skill
+test-results/
+node_modules/
+dist/

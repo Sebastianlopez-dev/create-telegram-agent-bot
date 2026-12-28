@@ -1,13 +1,15 @@
 {
   "name": "create-telegram-agent-bot",
-  "version": "1.0.0",
-  "description": "Bootstrap production-ready Telegram bots with Google Drive integration, flexible AI models, and automated deployment",
+  "version": "1.1.0",
+  "description": "Claude Code skill that scaffolds a TypeScript Telegram bot which reads Google Drive files, answers with Groq or OpenRouter, stores conversations in Firebase and deploys to Hugging Face Spaces",
   "author": "Sebastian Lopez",
   "license": "MIT",
   "created_date": "2026-03-24",
-  "status": "production-ready",
+  "updated_date": "2026-12-28",
+  "status": "beta",
   "compatibility": {
-    "claude_code": "1.0+",
+    "claude_code": "any version with Agent Skills support",
+    "node": ">=22",
     "platforms": ["macOS", "Linux", "Windows"]
   },
   "requirements": {
@@ -16,23 +18,24 @@
     "git": "required"
   },
   "features": [
-    "Flexible project scaffolding (simple to professional)",
-    "Multiple deployment strategies (HF-only, GitHub+HF+CI/CD)",
-    "Dual AI model support (Groq + OpenRouter fallback)",
-    "Google Drive integration (link-based and search-based)",
-    "Firebase persistence",
-    "Token-optimized documentation (≤70 lines per file)",
-    "Security by default (OAuth, secrets protection, validation)",
-    "GitHub Actions CI/CD workflows",
-    "Uptime monitoring (Uptime Robot and GitHub Actions)",
-    "Context7 and SuperPowers skill integration",
-    "Reference project improvement (analyze and enhance existing code)"
+    "Project scaffolding from a single prompt (simple to CI/CD setups)",
+    "Deployment paths: Hugging Face Spaces only, or GitHub Actions + Hugging Face",
+    "AI models: Groq, OpenRouter, or Groq with OpenRouter fallback",
+    "Google Drive access through a service account (link-based and search-based)",
+    "Firebase Firestore persistence",
+    "Short generated docs (70 non-empty lines max per file)",
+    "Security checklist: secrets, logging, user whitelist, webhook secret token",
+    "GitHub Actions workflows: test-gated deploy and uptime check",
+    "Uptime monitoring with UptimeRobot or GitHub Actions",
+    "Pointers to Context7 and Superpowers companion skills",
+    "Rebuild an existing Telegram bot project on this stack"
   ],
   "test_results": {
+    "scope": "Generated project structure only; no live API calls, deployment or runtime behavior",
+    "recorded": "2026-03-24 by the author; per-assertion definitions are not yet stored in evals/evals.json",
     "total_tests": 3,
     "passed": 3,
     "failed": 0,
-    "pass_rate": "100%",
     "assertions": 30,
     "assertions_passed": 30,
     "test_1": {
@@ -55,30 +58,30 @@
     }
   },
   "supported_apis": [
-    "Telegram Bot API (via grammy)",
-    "Google Drive API (OAuth 2.0)",
+    "Telegram Bot API (via grammY)",
+    "Google Drive API (service account)",
     "Groq API (console.groq.com)",
-    "Open Router API (openrouter.ai)",
+    "OpenRouter API (openrouter.ai)",
     "Firebase Firestore",
-    "Uptime Robot API (optional)",
-    "GitHub API (for CI/CD)"
+    "UptimeRobot (optional)",
+    "GitHub Actions (optional CI/CD)"
   ],
   "deployment_targets": [
-    "Hugging Face Spaces (HF-only)",
-    "Hugging Face Spaces + GitHub Actions (professional)",
-    "Custom server (Docker compatible)"
+    "Hugging Face Docker Spaces",
+    "Hugging Face Docker Spaces + GitHub Actions",
+    "Any Docker host"
   ],
-  "use_cases": [
-    "Quick prototype (HF Spaces, 30 min setup)",
-    "Production bot (GitHub + HF + CI/CD, 1-2 hour setup)",
-    "Improve existing Telegram bot projects",
-    "Learn best practices for Telegram bot architecture"
+  "known_limitations": [
+    "Generated code is a starting point; API calls must be completed and tested with real credentials",
+    "Output varies between runs because Claude writes the files from the instructions",
+    "Free Hugging Face Spaces sleep after 48 hours without use and miss webhook updates while asleep",
+    "Some users report free Hugging Face Spaces failing to resolve api.telegram.org"
   ],
   "documentation": {
+    "readme": "README.md (install and usage)",
     "skill_md": "SKILL.md (11 phases, complete instructions)",
-    "installation_guide": "INSTALLATION.md (how to install and use)",
-    "test_results": "test-results/iteration-1/ (3 complete examples)",
-    "final_report": "test-results/iteration-1/FINAL_REPORT.md (comprehensive analysis)"
+    "evals": "evals/evals.json (prompts and expected scaffolds)",
+    "references": "references/ (Dockerfile, AGENTS.md and workflow templates)"
   },
   "files_included": {
     "main": ["SKILL.md"],
@@ -91,15 +94,16 @@
     "tests": ["evals/evals.json"]
   },
   "quick_start": {
-    "step_1": "Install: /plugin create-telegram-agent-bot.skill",
-    "step_2": "Reload: /reload-plugins",
-    "step_3": "Create: create telegram agent bot called my-awesome-bot",
-    "step_4": "Follow: generated docs/DEPLOYMENT.md"
+    "step_1": "mkdir -p .claude/skills",
+    "step_2": "git clone https://github.com/Sebastianlopez-dev/create-telegram-agent-bot.git .claude/skills/create-telegram-agent-bot",
+    "step_3": "In Claude Code: /create-telegram-agent-bot Create a Telegram bot called my-drive-reader that uses Groq and deploys to Hugging Face Spaces.",
+    "step_4": "Follow the generated docs/DEPLOYMENT.md"
   },
   "keywords": [
+    "claude-code",
+    "agent-skill",
     "telegram",
     "bot",
-    "chatbot",
     "google-drive",
     "groq",
     "openrouter",
@@ -107,34 +111,35 @@
     "hugging-face",
     "github-actions",
     "scaffold",
-    "deployment",
     "ai-agent"
   ],
-  "quality_metrics": {
-    "test_coverage": "100% (3/3 test cases)",
-    "assertion_coverage": "100% (30/30 passed)",
-    "documentation_quality": "Excellent (token-optimized)",
-    "security_score": "10/10 (all best practices)",
-    "deployment_flexibility": "High (3+ deployment paths)"
-  },
   "changelog": {
+    "v1.1.0": {
+      "date": "2026-12-28",
+      "highlights": [
+        "Fixed install instructions: skills are cloned into .claude/skills, not installed with /plugin",
+        "Google Drive setup now creates a service account instead of OAuth desktop credentials",
+        "Added Telegram webhook secret token to the security checklist and .env template",
+        "Dockerfile: multi-stage build, Node 24, npm ci --omit=dev, port 7860, non-root user",
+        "Deploy workflow: tests gate the deploy, current action versions, correct Space URL",
+        "Uptime workflow: 30 min default, one issue per outage, documented scheduler limits",
+        "Groq default model updated to openai/gpt-oss-120b",
+        "Removed references to files that do not exist and unsupported quality scores",
+        "Fixed Grok/Groq mix-ups and duplicated phase numbering"
+      ]
+    },
     "v1.0.0": {
       "date": "2026-03-24",
-      "status": "Production Release",
       "highlights": [
-        "Complete skill implementation",
-        "3 comprehensive test cases (100% pass rate)",
-        "Full documentation (token-optimized)",
-        "Security features (OAuth, validation, secret protection)",
-        "Flexible deployment options",
-        "GitHub Actions CI/CD integration",
+        "Initial skill implementation",
+        "3 scaffold evaluation cases",
+        "Docker and GitHub Actions templates",
         "Engram memory integration"
       ]
     }
   },
   "contact": {
     "author": "Sebastian Lopez",
-    "issue_tracker": "GitHub Issues",
-    "documentation": "SKILL.md and included guides"
+    "issue_tracker": "https://github.com/Sebastianlopez-dev/create-telegram-agent-bot/issues"
   }
 }

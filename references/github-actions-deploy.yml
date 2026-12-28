@@ -1,65 +1,85 @@
 # GitHub Actions CI/CD workflow template
 # File: .github/workflows/deploy.yml
-# Automatically builds and deploys to Hugging Face Spaces on push
+# On every push to main: install, build and test; deploy to the
+# Hugging Face Space only if those checks pass.
+#
+# Requirements:
+#   - Repository secret HF_TOKEN: write token from
+#     https://huggingface.co/settings/tokens
+#   - Repository variable HF_SPACE_ID: "<owner>/<space-name>"
+#   - Repository variable BOT_ENDPOINT (optional):
+#     "https://<owner>-<space>.hf.space"
+#   - The repo README.md starts with the Space YAML header, for example:
+#       ---
+#       title: My Drive Reader
+#       sdk: docker
+#       app_port: 7860
+#       ---
+#   - Files over 10 MB must be tracked with Git LFS or Xet, or the push
+#     is rejected.
+#   - Hugging Face also documents huggingface/hub-sync as an alternative
+#     to the git push below:
+#     https://huggingface.co/docs/hub/spaces-github-actions
 
 name: Deploy to Hugging Face Spaces
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
-env:
-  HF_TOKEN: ${{ secrets.HF_TOKEN }}
-  HF_SPACE_ID: ${{ secrets.HF_SPACE_ID }}
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-hf
+  cancel-in-progress: true
 
 jobs:
-  deploy:
+  test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v3
+      - uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
 
-      - name: Install dependencies
-        run: npm ci
+      - run: npm ci
+      - run: npm run build
+      - run: npm test  # A failing test blocks the deploy
 
-      - name: Build
-        run: npm run build
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # The Space needs full history to accept the push
+          lfs: true
 
-      - name: Test
-        run: npm run test || true  # Don't fail deploy if tests fail
-
-      - name: Deploy to Hugging Face Spaces
+      - name: Push repository to the Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_ID: ${{ vars.HF_SPACE_ID }}
         run: |
-          # Clone Hugging Face Spaces repo
-          git clone https://huggingface.co/spaces/$HF_SPACE_ID .hf-space
+          HF_USER="${HF_SPACE_ID%%/*}"
+          SPACE_URL="https://${HF_USER}:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE_ID}"
+          git push --force "$SPACE_URL" HEAD:main
 
-          # Copy built code
-          cp -r dist/* .hf-space/
-          cp -r src/* .hf-space/src/
-          cp Dockerfile .hf-space/
-          cp .dockerignore .hf-space/
-          cp package*.json .hf-space/
-
-          # Commit and push
-          cd .hf-space
-          git config user.email "ci@example.com"
-          git config user.name "CI Bot"
-          git add .
-          git commit -m "Auto-deploy from GitHub: $(date)"
-          git push https://oauth2:$HF_TOKEN@huggingface.co/spaces/$HF_SPACE_ID main
-
-      - name: Test deployed endpoint
+      - name: Check the deployed health endpoint
+        if: vars.BOT_ENDPOINT != ''
+        env:
+          BOT_ENDPOINT: ${{ vars.BOT_ENDPOINT }}
         run: |
-          sleep 30  # Wait for Space to restart
-          curl -f https://$(echo $HF_SPACE_ID | cut -d/ -f2)-$(echo $HF_SPACE_ID | cut -d/ -f2).hf.space/health || true
-
-      - name: Notify on failure
-        if: failure()
-        run: echo "Deployment failed. Check logs above."
+          # The Space rebuilds its image after each push; retry ~5 min
+          for attempt in $(seq 1 10); do
+            if curl -fsS -m 10 "$BOT_ENDPOINT/health"; then
+              exit 0
+            fi
+            echo "Attempt $attempt failed, retrying in 30s"
+            sleep 30
+          done
+          echo "Health check failed after deploy"
+          exit 1
