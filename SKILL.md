@@ -1,19 +1,22 @@
 ---
 name: create-telegram-agent-bot
-description: Bootstrap a production-ready Telegram bot with Google Drive integration, AI models (Groq/Open Router), and Firebase persistence. Use when the user says "create telegram agent", "build telegram bot with drive access", "scaffold a telegram agent", or when they want to create an autonomous agent that reads user Google Drive files via Telegram. This skill generates complete project structure, .env setup guide with direct API links, deployment pipeline (GitHub + Hugging Face + GitHub Actions), uptime monitoring, best practices checklist, and integrates Context7 and SuperPowers skills. Always triggers for telegram + agent + drive combinations, even if phrased casually.
-compatibility: Requires Claude Code environment with git, Node.js, and engram memory access. Skills bundled: Context7, SuperPowers (both auto-included).
+description: Scaffold a TypeScript Telegram bot that reads Google Drive files and answers questions with Groq or OpenRouter, stores conversations in Firebase, and deploys to Hugging Face Spaces with optional GitHub Actions CI/CD and uptime checks. Use when the user asks to create, scaffold or bootstrap a Telegram bot or agent with Google Drive access, or to rebuild an existing Telegram bot on this stack, even if phrased casually. Generates the project structure, starter code, an .env template with direct links to each API console, deployment guides and a security checklist.
+compatibility: Requires Claude Code with git and Node.js 22 or newer. Engram memory is optional. Context7 and Superpowers are recommended companion skills; they are not bundled.
 ---
 
 # Create Telegram Agent Bot — Skill
 
 ## Overview
 
-This skill scaffolds a **production-grade Telegram agent** that:
-- Accesses users' Google Drive files (two access modes)
-- Uses free-tier AI models (Groq, Open Router)
-- Persists messages in Firebase
-- Deploys to Hugging Face + GitHub Actions CI/CD
-- Includes uptime monitoring & token-optimized docs
+This skill scaffolds the **starting code** for a Telegram agent that:
+- Reads Google Drive files shared with its service account (two access modes)
+- Answers with free-tier AI models (Groq, OpenRouter, or Groq with OpenRouter fallback)
+- Persists messages in Firebase Firestore
+- Deploys to Hugging Face Spaces, optionally through GitHub Actions CI/CD
+- Includes uptime monitoring and short, checklist-style docs
+
+The output is a scaffold, not a finished product: API calls are stubs the user
+completes and tests with real credentials.
 
 **Output:** Complete project structure in `<project-name>/` with:
 - `agents/` — Core agent logic (brain of the project)
@@ -21,7 +24,7 @@ This skill scaffolds a **production-grade Telegram agent** that:
 - `CLOUD.md` — Deployment & environment setup
 - `PROJECT_STATUS.md` — Live status synced with Engram
 - `docs/` — Deployment guides (token-optimized)
-- `skills/` — Context7 + SuperPowers + custom skills
+- `skills/` — Pointers to Context7 and Superpowers plus the project's own skill
 - `.env.template` — API setup with direct links
 - Dockerfile + GitHub Actions CI/CD
 - `src/` — Starter code (telegram handler, drive service, firebase persistence)
@@ -35,18 +38,21 @@ When invoked with project name, clarify:
 1. **Project Name**: `{name}` → creates `{name}/` folder
 2. **AI Models**: Which to use?
    - `groq` (Groq API, free tier, very fast)
-   - `openrouter` (Open Router, multiple free models)
-   - `both` (fallback chain: Groq → Open Router)
+   - `openrouter` (OpenRouter, many models including free ones)
+   - `both` (fallback chain: Groq → OpenRouter)
 3. **Google Drive Access Mode**:
-   - `link-based`: User provides shareable link → bot reads that folder only
-   - `search-based`: Bot searches by folder name in user's Drive
+   - `link-based`: User sends a folder link → bot reads that folder only
+   - `search-based`: Bot searches by folder name among the folders shared with it
+   - In both modes the folder must be shared with the service account email;
+     a service account cannot see a user's private Drive otherwise
    - `both`: Support both modes
 4. **Deployment Target** (choose one):
    - `huggingface-only`: Simplest (HF Spaces only)
    - `github-huggingface`: Professional (GitHub + HF + auto CI/CD)
 5. **Uptime Monitoring** (present both options):
-   - `uptime-robot`: External service (Uptime Robot), ping every 5 min
-   - `github-actions`: Scheduler in GitHub Actions (if GitHub chosen)
+   - `uptime-robot`: External service (UptimeRobot), HTTP check every 5 min on the free plan
+   - `github-actions`: Scheduled workflow (if GitHub chosen); less reliable,
+     and it consumes Actions minutes in private repos
 
 ---
 
@@ -63,9 +69,9 @@ When invoked with project name, clarify:
 
 2. **Search for prior decisions:**
    ```
-   mem_search(query: "architecture decision sdd", project: "{project-name}")
+   mem_search(query: "architecture decision", project: "{project-name}")
    ```
-   - If SDD active → note it in `PROJECT_STATUS.md`
+   - If a planning workflow is active (for example ODD) → note it in `PROJECT_STATUS.md`
    - If decisions exist → reference them
 
 3. **Check for existing best practices:**
@@ -73,20 +79,9 @@ When invoked with project name, clarify:
    mem_search(query: "best practices", project: "{project-name}")
    ```
 
-**Store decision in Engram:**
-```
-mem_save(
-  title: "Telegram Agent Bot scaffolded",
-  type: "decision",
-  topic_key: "sdd/{project-name}/scaffold",
-  content: """
-  **What**: Scaffolded telegram-drive agent with GitHub + HF + CI/CD
-  **Why**: Production-ready structure, free tier APIs, auto-deployment
-  **Where**: {project-name}/ directory
-  **Decided**: Models={models}, DriveMode={drive-mode}, Deployment={deployment}
-  """
-)
-```
+**Do not save yet.** Record the scaffold once, in Phase 10, after the files
+exist. If a `{project-name}/scaffold` memory already exists, update it
+instead of creating a second one.
 
 ---
 
@@ -110,16 +105,19 @@ mem_save(
  ✓ GitHub Actions logs are public → use masking
 
 ⛔ VALIDATION:
- ✓ OAuth: Use Google OAuth 2.0 (never hardcode tokens)
- ✓ Telegram: Validate Bot token + ALLOWED_USER_IDS whitelist
+ ✓ Google: Use a service account key file (never hardcode tokens)
+ ✓ Telegram: Reject users outside the ALLOWED_USER_IDS whitelist
+ ✓ Webhook: Set setWebhook secret_token and reject requests whose
+   X-Telegram-Bot-Api-Secret-Token header does not match
  ✓ User IDs: Only store numeric ID, never username
  ✓ Rate Limiting: Respect Telegram API limits
 
 ⛔ DEPLOYMENT:
  ✓ Firebase Rules: Default deny; whitelist specific users
- ✓ Google Drive: Use Service Account (not personal OAuth)
- ✓ GitHub Secrets: Encrypt API keys at rest
- ✓ HF Space Secrets: Mark as private
+ ✓ Google Drive: Use a service account with read-only scope
+   (drive.readonly); share only the folders the bot needs
+ ✓ GitHub: Store keys as repository secrets, never in workflow files
+ ✓ HF Space: Store keys as Space secrets, not public variables
 
 See: docs/BEST_PRACTICES.md (70 lines max) for implementation
 ```
@@ -158,8 +156,8 @@ See: docs/BEST_PRACTICES.md (70 lines max) for implementation
 │   ├── UPTIME_SETUP.md              (Monitoring guide)
 │   └── skills/
 │       ├── README.md
-│       ├── context7.md              (How Context7 is used)
-│       └── superpowers.md           (Best practices via SuperPowers)
+│       ├── context7.md              (How to use Context7 for library docs)
+│       └── superpowers.md           (How to use Superpowers workflows)
 │
 ├── commands/
 │   ├── README.md                    (List of all commands)
@@ -175,14 +173,10 @@ See: docs/BEST_PRACTICES.md (70 lines max) for implementation
 ├── skills/
 │   ├── README.md                    (Skill registry)
 │   ├── context7/
-│   │   ├── SKILL.md                 (Context7 documentation)
-│   │   └── references/
-│   │       └── example-queries.md
+│   │   └── README.md                (Install link + example queries; not a copy)
 │   │
 │   ├── superpowers/
-│   │   ├── SKILL.md                 (SuperPowers checklist)
-│   │   └── references/
-│   │       └── best-practices.md
+│   │   └── README.md                (Install link + when to use; not a copy)
 │   │
 │   └── telegram-drive/
 │       ├── SKILL.md                 (This project's custom skill)
@@ -235,8 +229,11 @@ dist/
 *.db-shm
 *.db-wal
 .atl/
-memory.db
 ```
+
+Do not copy third-party skills (Context7, Superpowers) into `skills/`.
+Write a short README with the official install link instead, so the
+project never ships a stale or modified copy.
 
 **`commands/README.md` (Max 70 lines):**
 
@@ -273,8 +270,12 @@ Each script is standalone and safe to run.
 TELEGRAM_BOT_TOKEN="paste-your-bot-token-here"
 
 # Your numeric user ID (https://t.me/userinfobot)
-# Format: 123456789 (numbers only, no @)
+# Format: 123456789,987654321 (numbers only, comma-separated, no @)
 TELEGRAM_ALLOWED_USER_IDS="your-numeric-id-only"
+
+# Random string Telegram sends back in X-Telegram-Bot-Api-Secret-Token
+# Generate one with: openssl rand -hex 32
+TELEGRAM_WEBHOOK_SECRET="generate-a-random-string"
 
 # ==========================================
 # AI MODELS (FREE TIER)
@@ -284,12 +285,16 @@ TELEGRAM_ALLOWED_USER_IDS="your-numeric-id-only"
 # Get free API key: https://console.groq.com/
 # Sign up → create API key → copy here
 GROQ_API_KEY="your-groq-key-here"
+# Production models: https://console.groq.com/docs/models
+# (Llama models moved to enterprise plans in 2026)
+GROQ_MODEL="openai/gpt-oss-120b"
 
-# OPTION B: Open Router (Multiple models)
+# OPTION B: OpenRouter (Multiple models)
 # Get free API key: https://openrouter.ai/
 # Sign up → API Keys → copy here
 OPENROUTER_API_KEY="your-openrouter-key-here"
-OPENROUTER_MODEL="openrouter/free"  # or specify model
+# openrouter/free routes each request to an available free model
+OPENROUTER_MODEL="openrouter/free"
 
 # Which to use? (groq | openrouter | both)
 AI_PROVIDER="groq"
@@ -297,14 +302,17 @@ AI_PROVIDER="groq"
 # ==========================================
 # GOOGLE DRIVE
 # ==========================================
-# Create OAuth 2.0 credentials: https://console.cloud.google.com/
+# Create a service account: https://console.cloud.google.com/
 # Steps:
-#   1. Create new project
-#   2. Enable Google Drive API
-#   3. Create OAuth consent screen (External)
-#   4. Create OAuth 2.0 Desktop Application credentials
-#   5. Download JSON → save as service-account.json in project root
+#   1. Create or select a project
+#   2. APIs & Services → Library → enable Google Drive API
+#   3. IAM & Admin → Service Accounts → Create service account
+#   4. Keys → Add key → JSON → save as service-account.json in project root
+#   5. Share each Drive folder the bot may read with the service account
+#      email (Viewer is enough)
 #   6. NEVER commit this file (already in .gitignore)
+# On Hugging Face, store the JSON content as the secret
+# GOOGLE_SERVICE_ACCOUNT_JSON instead of uploading the file.
 GOOGLE_APPLICATION_CREDENTIALS="./service-account.json"
 
 # Drive access mode (link | search | both)
@@ -324,29 +332,22 @@ FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY----
 FIREBASE_CLIENT_EMAIL="your-service-account@project.iam.gserviceaccount.com"
 
 # ==========================================
-# DEPLOYMENT & MONITORING
+# SERVER & DEPLOYMENT
 # ==========================================
-# For Hugging Face Spaces webhook (if using HF uptime check)
-HUGGING_FACE_SPACES_URL="https://huggingface.co/spaces/your-username/project-name"
+# Port the HTTP server listens on (Hugging Face Docker Spaces use 7860)
+PORT="7860"
 
-# For uptime monitoring webhook (if using Uptime Robot)
-UPTIME_CHECK_URL="https://uptime.kuma.com/api/push/xxxx"
+# Public base URL of the bot, used to register the Telegram webhook and
+# for health checks. On Hugging Face it is the direct Space URL:
+# https://<owner>-<space-name>.hf.space (not huggingface.co/spaces/...)
+PUBLIC_BASE_URL="https://your-username-your-space.hf.space"
 
-# Database path (local development only)
-DB_PATH="./memory.db"
-
-# ==========================================
-# DEPLOYMENT OPTION (Set one)
-# ==========================================
 # huggingface-only | github-huggingface
 DEPLOYMENT_TARGET="github-huggingface"
-
-# If GitHub: your repo URL
-GITHUB_REPO_URL="https://github.com/your-username/your-repo"
-
-# If Hugging Face: your space URL
-HUGGINGFACE_SPACE_URL="https://huggingface.co/spaces/your-username/your-space"
 ```
+
+UptimeRobot needs no variable: create an HTTP monitor pointing to
+`$PUBLIC_BASE_URL/health` in its dashboard.
 
 ---
 
@@ -372,33 +373,43 @@ npm run test:local
 
 #### Option A: Hugging Face Spaces Only (Simplest)
 1. Create Hugging Face account: https://huggingface.co
-2. Create Space → `+New Space` → Select `Docker`
-3. Connect GitHub repo (or upload files manually)
-4. Add secrets in Space Settings:
-   - Copy all vars from `.env` → Space Secrets
-5. Space runs Dockerfile automatically
-6. Test webhook: `curl https://{username}-{space}.hf.space/webhook`
+2. New Space → SDK `Docker` → Blank template
+3. Push this repo to the Space git remote (README.md must start with the
+   Space YAML header: `sdk: docker`, `app_port: 7860`)
+4. Space Settings → Variables and secrets:
+   - Add every key from `.env` as a secret
+   - Paste the service account JSON as `GOOGLE_SERVICE_ACCOUNT_JSON`
+5. The Space builds the Dockerfile automatically
+6. Test: `curl https://{username}-{space}.hf.space/health`
+7. Free CPU Spaces sleep after 48 hours without use; a sleeping Space
+   misses webhook updates until a visit wakes it up
+8. Some users report free Spaces failing to resolve api.telegram.org.
+   Check the Space logs right after the first deploy; if the bot cannot
+   reach Telegram, deploy the same Docker image to another host
 
 #### Option B: GitHub + Hugging Face + CI/CD (Professional)
 1. Push code to GitHub: `git push origin main`
-2. Create GitHub Actions secret (Settings → Secrets):
-   - `HF_TOKEN`: Get from https://huggingface.co/settings/tokens
-   - `HF_SPACE_ID`: Your space ID (username/space-name)
-3. GitHub Actions auto-builds & deploys on push
+2. Settings → Secrets and variables → Actions:
+   - Secret `HF_TOKEN`: write token from https://huggingface.co/settings/tokens
+   - Variable `HF_SPACE_ID`: your space ID (username/space-name)
+   - Variable `BOT_ENDPOINT`: https://{username}-{space}.hf.space
+3. On push, GitHub Actions builds and tests; it deploys only if tests pass
 4. Monitor: Actions tab shows deploy status
 
 ### Step 3: Setup Uptime Monitoring (Pick ONE)
 
-#### Option A: Uptime Robot (External, Reliable)
+#### Option A: UptimeRobot (External, Reliable)
 1. Create account: https://uptimerobot.com
-2. Add Monitor → HTTP(S) → paste webhook URL from Step 2
-3. Set interval: 5 minutes
+2. Add Monitor → HTTP(S) → `https://{username}-{space}.hf.space/health`
+3. Set interval: 5 minutes (free plan minimum)
 4. Get alerts if bot goes down
 
 #### Option B: GitHub Actions Scheduler (No extra service)
 1. Already in `.github/workflows/uptime-check.yml`
-2. Runs every 5 min automatically
-3. Pings your bot to keep it alive
+2. Runs every 30 min by default; runs can be delayed
+3. Opens one GitHub issue when the check fails
+4. Private repos: each run uses Actions minutes; public repos: GitHub
+   disables the schedule after 60 days without repo activity
 
 ### Step 4: Verify
 ```bash
@@ -406,10 +417,10 @@ npm run test:local
 npm run dev
 
 # Test on deployed space
-curl https://{space-url}/health
+curl https://{username}-{space}.hf.space/health
 
 # Check logs
-npm run logs:hf  # or logs:github
+./commands/logs.sh
 ```
 
 ### Troubleshooting
@@ -422,7 +433,7 @@ npm run logs:hf  # or logs:github
 
 ---
 
-## Phase 6: Generate `commands/` Scripts
+## Phase 7: Generate `commands/` Scripts
 
 **Create executable scripts in `commands/` folder:**
 
@@ -470,8 +481,8 @@ All scripts are version-controlled & shareable (safe).
 ### APIs
 - [ ] Telegram Bot Token (BotFather)
 - [ ] Groq API Key
-- [ ] Open Router API Key (OpenRouter)
-- [ ] Google Drive OAuth (Google Cloud Console)
+- [ ] OpenRouter API Key (if used)
+- [ ] Google service account key (Google Cloud Console)
 - [ ] Firebase Project (Firebase Console)
 
 ### Project Structure
@@ -479,7 +490,7 @@ All scripts are version-controlled & shareable (safe).
 - [x] AGENTS.md generated
 - [x] CLOUD.md generated
 - [x] docs/ generated
-- [x] skills/ with Context7 + SuperPowers
+- [x] skills/ with Context7 and Superpowers pointers
 
 ### Deployment
 - [ ] GitHub repository created
@@ -499,7 +510,7 @@ All scripts are version-controlled & shareable (safe).
 
 ## Architecture Decisions
 
-(Auto-populated from Engram via `mem_search("sdd/{project-name}/scaffold")`)
+(Filled from Engram via `mem_search("{project-name}/scaffold")` when Engram is available)
 
 ## API Integration Status
 
@@ -507,13 +518,13 @@ All scripts are version-controlled & shareable (safe).
 |-----|--------|----------|
 | Telegram | ⬜ Pending | `.env` |
 | Groq | ⬜ Pending | `.env` |
-| Open Router | ⬜ Pending | `.env` |
+| OpenRouter | ⬜ Pending | `.env` |
 | Google Drive | ⬜ Pending | `service-account.json` |
 | Firebase | ⬜ Pending | `.env` |
 
-## Skills Integrated
-- Context7 ✅
-- SuperPowers ✅
+## Recommended Skills
+- Context7 (install link in skills/context7/README.md)
+- Superpowers (install link in skills/superpowers/README.md)
 
 ## Next Steps
 1. Fill `.env` using links from `.env.template`
@@ -531,7 +542,7 @@ All scripts are version-controlled & shareable (safe).
 **After creating base structure, ask:**
 
 ```
-Context7 and SuperPowers are always included.
+Context7 and Superpowers pointers are always included.
 
 Would you like to add any other skills to skills/?
 Examples:
@@ -557,16 +568,16 @@ For each requested skill:
 mem_save(
   title: f"Telegram agent bot scaffolded: {project_name}",
   type: "decision",
-  topic_key: f"sdd/{project_name}/scaffold",
+  topic_key: f"{project_name}/scaffold",
   content: f"""
   **What**: Full project scaffold for telegram-drive agent
-  **Why**: Production-ready, free-tier APIs, GitHub+HF+CI/CD
+  **Why**: Consistent structure, free-tier APIs, GitHub+HF+CI/CD
   **Where**: {project_name}/ directory
   **Learned**:
-  - Groq API fastest for speed, Open Router for variety
+  - Groq for speed, OpenRouter for model variety and fallback
   - GitHub+HF CI/CD requires HF_TOKEN in GitHub Secrets
-  - Uptime Robot more reliable than GitHub Actions scheduler
-  - Firebase free tier: 50K reads/day (sufficient for single user)
+  - UptimeRobot is more reliable than the GitHub Actions scheduler
+  - Firestore free tier (Spark): 50K reads and 20K writes per day
   **Decisions Made**:
     - Models: {models}
     - Drive Mode: {drive_mode}
@@ -624,10 +635,10 @@ CLOUD.md refs AGENTS.md for architectural details.
 1. **Token-Optimized Docs**: Every guide is minimal, step-by-step, no fluff
 2. **Free-Tier APIs Only**: Zero cost for development & small-scale use
 3. **Engram Synced**: PROJECT_STATUS.md auto-updates from Engram decisions
-4. **Production-Ready**: Includes security checklist, error handling, logging patterns
-5. **Skills-First**: Context7 + SuperPowers always present; extensible for more
+4. **Secure Starting Point**: Security checklist, error handling and logging patterns; the user still tests with real credentials
+5. **Skills-Aware**: Points to Context7 and Superpowers instead of copying them; extensible for more
 6. **GitHub + HF**: Professional deployment with CI/CD (user can choose)
-7. **Monitoring**: Two options (Uptime Robot or GitHub Actions); user chooses
+7. **Monitoring**: Two options (UptimeRobot or GitHub Actions); user chooses
 
 ---
 
@@ -670,4 +681,6 @@ A: See `agents/drive-access-modes.md` (auto-generated, includes examples).
 A: Check `docs/BEST_PRACTICES.md` → Logging section. Never log tokens.
 
 **Q: "How do I update the project?"**
-A: Use SDD (`/sdd-new {change-name}`). It auto-updates PROJECT_STATUS.md via Engram.
+A: Use your usual planning workflow (for example ODD in gentle-ai) and update
+`PROJECT_STATUS.md` with each change. With Engram, save decisions under
+`{project-name}/...` topic keys.

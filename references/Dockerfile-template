@@ -1,26 +1,31 @@
 # Dockerfile template for Telegram Agent Bot
-# Works with both Hugging Face Spaces and GitHub Actions
+# Works on Hugging Face Docker Spaces and any Docker host.
+# Hugging Face routes traffic to port 7860 unless the Space README sets `app_port`.
 
-FROM node:20-slim
-
+# ---- Build stage: needs devDependencies (TypeScript) ----
+FROM node:24-slim AS build
 WORKDIR /app
-
-# Copy package files
 COPY package*.json ./
-
-# Install dependencies
-RUN npm ci --only=production
-
-# Copy source code
-COPY src ./src
+RUN npm ci
 COPY tsconfig.json ./
-
-# Build TypeScript
+COPY src ./src
 RUN npm run build
 
-# Health check endpoint
-HEALTHCHECK --interval=5m --timeout=10s --start-period=30s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:3000/health', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})"
+# ---- Runtime stage: production dependencies only ----
+FROM node:24-slim
+ENV NODE_ENV=production \
+    PORT=7860
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+COPY --from=build /app/dist ./dist
 
-# Start bot
-CMD ["npm", "run", "start"]
+# Run as the non-root user shipped with the official Node image
+USER node
+EXPOSE 7860
+
+# Docker hosts use this; Hugging Face ignores HEALTHCHECK and checks the port itself
+HEALTHCHECK --interval=5m --timeout=10s --start-period=30s --retries=3 \
+  CMD node -e "require('http').get('http://localhost:' + (process.env.PORT || 7860) + '/health', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"
+
+CMD ["node", "dist/index.js"]

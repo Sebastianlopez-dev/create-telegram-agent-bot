@@ -1,35 +1,33 @@
 # AGENTS.md Template
 
-This file references the detailed agent documentation in the `agents/` folder.
+This file is the entry point for AI agents and new contributors. Details live in `agents/`.
 
 ## Quick Navigation
 
-For detailed architecture, agent specifications, and implementation guides, see:
-
-- **`agents/README.md`** — Overview of all agents in this project
-- **`agents/telegram-drive-bot.md`** — Main agent specification
-- **`agents/drive-access-modes.md`** — How users can access their Google Drive
-- **`agents/api-integration.md`** — How each API (Grok, Open Router, Firebase) is integrated
+- **`agents/README.md`**: overview of the agents in this project
+- **`agents/telegram-drive-bot.md`**: main agent specification
+- **`agents/drive-access-modes.md`**: how the bot reaches Google Drive files
+- **`agents/api-integration.md`**: how each API (Groq, OpenRouter, Firebase) is integrated
 
 ## About This Project
 
-This is a **Telegram-based AI agent** that reads files from users' Google Drive and answers questions about them.
+A **Telegram AI agent** that reads files from Google Drive and answers questions about them.
 
 ### Key Components
-1. **Telegram Bot** — Interface for users to chat
-2. **Google Drive Access** — Two modes: link-based or search-based
-3. **AI Engine** — Grok (primary) or Open Router (fallback)
-4. **Persistence** — Firebase Firestore stores conversation history
+1. **Telegram bot** (grammY): chat interface, restricted to `TELEGRAM_ALLOWED_USER_IDS`
+2. **Google Drive access**: link-based or search-based, through a service account
+3. **AI engine**: Groq (primary) with optional OpenRouter fallback
+4. **Persistence**: Firebase Firestore stores conversation history
 
-### For Deployment & Environment Setup
-→ See **`CLOUD.md`**
+### Deployment and Environment Setup
+See **`CLOUD.md`**.
 
-### For Best Practices & Security
-→ See **`docs/BEST_PRACTICES.md`**
+### Best Practices and Security
+See **`docs/BEST_PRACTICES.md`**.
 
-### For Step-by-Step Deployment
-→ See **`docs/DEPLOYMENT.md`** (token-optimized, ~5 min read)
+### Step-by-Step Deployment
+See **`docs/DEPLOYMENT.md`** (short checklist, about 5 minutes to read).
 
 ---
 
-**Note**: CLOUD.md references this file for architectural details. Always start here when onboarding new team members or reviewing project structure.
+**Note**: `CLOUD.md` points here for architecture. Start here when onboarding or reviewing the project structure.
